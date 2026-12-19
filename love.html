@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Диагностика сердца</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:'Segoe UI', sans-serif; background:#0a0a1a;
+         color:#ffb6c1; min-height:100vh; display:flex; align-items:center;
+         justify-content:center; padding:20px; overflow:hidden; }
+  #screen { width:100%; max-width:400px; z-index:2; }
+  h1 { font-size:19px; text-align:center; letter-spacing:1px;
+       margin-bottom:25px; color:#ff6b9d; }
+  .line { opacity:0; transition:opacity .4s; margin:10px 0; font-size:15px;
+          color:#ffb6c1; }
+  .line.show { opacity:1; }
+  .bar { height:10px; background:#2a1a2a; border-radius:10px;
+         overflow:hidden; margin:15px 0 25px; }
+  .bar > div { height:100%; width:0%; border-radius:10px;
+               background:linear-gradient(90deg,#ff6b9d,#ffb6c1);
+               transition:width .4s; }
+  button { background:linear-gradient(135deg,#ff6b9d,#ff477e); color:#fff;
+           border:none; padding:14px 32px; font-size:16px;
+           font-weight:bold; border-radius:30px; display:block;
+           margin:20px auto; cursor:pointer;
+           box-shadow:0 4px 20px rgba(255,107,157,.5);
+           transition:transform .15s; }
+  button:active { transform:scale(.96); }
+  .heart { font-size:64px; text-align:center; animation:beat 1s infinite;
+           margin:10px 0; }
+  @keyframes beat {
+    0%,100% { transform:scale(1); }
+    50% { transform:scale(1.15); }
+  }
+  .final { font-size:26px; text-align:center; font-weight:bold;
+           color:#ff477e; line-height:1.4; margin-top:15px;
+           text-shadow:0 0 20px rgba(255,71,126,.8); }
+  .small { font-size:14px; text-align:center; color:#ffb6c1;
+           margin-top:15px; opacity:.8; }
+  .bg-heart { position:fixed; color:#ff6b9d; opacity:.15; z-index:1;
+              animation:float 6s ease-in-out infinite; }
+  @keyframes float {
+    0%,100% { transform:translateY(0) rotate(-10deg); }
+    50% { transform:translateY(-20px) rotate(10deg); }
+  }
+
+  #replyBtn {
+    display:none;
+    background:linear-gradient(135deg,#4a76a8,#2d5a8a);
+    font-size:17px;
+    padding:16px 36px;
+    margin-top:30px;
+    box-shadow:0 6px 25px rgba(74,118,168,.6);
+    animation:pulse 1.6s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow:0 6px 25px rgba(74,118,168,.6); }
+    50% { box-shadow:0 6px 40px rgba(74,118,168,1); }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-heart" style="top:10%;left:10%;font-size:40px;">♥</div>
+<div class="bg-heart" style="top:70%;left:80%;font-size:50px;animation-delay:1s;">♥</div>
+<div class="bg-heart" style="top:20%;left:75%;font-size:30px;animation-delay:2s;">♥</div>
+<div class="bg-heart" style="top:80%;left:15%;font-size:45px;animation-delay:1.5s;">♥</div>
+
+<div id="screen">
+  <h1>💗 ДИАГНОСТИКА СЕРДЦА 💗</h1>
+  <div class="bar"><div id="progress"></div></div>
+  <div id="log"></div>
+  <button id="start">НАЧАТЬ ПРОВЕРКУ</button>
+  <button id="replyBtn" onclick="replyViaVK()">Ответить в ВК 💌</button>
+</div>
+
+<script>
+/* ============================================================
+   ⚙️ НАСТРОЙКИ
+   ============================================================ */
+const MY_VK_ID   = "543582290";  // твой ID ВК
+const REPLY_TEXT = "Привет! Я тоже тебя люблю и скучаю ❤️";
+/* ============================================================ */
+
+const steps = [
+  "Сканирование сердечного ритма...",
+  "Анализ уровня нежности...",
+  "Проверка памяти...",
+  "Поиск мыслей о тебе...",
+  "Измерение силы скучания...",
+  "Обработка чувств...",
+  "Формирование результата...",
+];
+
+const findings = [
+  "💓 Пульс: ровный, но учащается при мысли о тебе",
+  "💭 Мысли о тебе обнаружены: 14 382 раза в день",
+  "🥺 Уровень скучания: КРИТИЧЕСКИЙ",
+  "💗 Нежность: превышает все допустимые нормы",
+  "❤️ Обнаружено: сердце занято. Навсегда.",
+];
+
+const startBtn = document.getElementById('start');
+const replyBtn = document.getElementById('replyBtn');
+const log = document.getElementById('log');
+const progress = document.getElementById('progress');
+
+startBtn.addEventListener('click', () => {
+  startBtn.style.display = 'none';
+  replyBtn.style.display = 'none';
+  log.innerHTML = '';
+  progress.style.width = '0%';
+  let i = 0;
+
+  const run = () => {
+    if (i < steps.length) {
+      const line = document.createElement('div');
+      line.className = 'line';
+      line.textContent = '› ' + steps[i];
+      log.appendChild(line);
+      setTimeout(() => line.classList.add('show'), 40);
+      progress.style.width = ((i+1)/steps.length*100) + '%';
+      i++;
+      setTimeout(run, 800);
+    } else {
+      setTimeout(showFindings, 500);
+    }
+  };
+  run();
+});
+
+function showFindings() {
+  log.innerHTML = '';
+  progress.style.width = '100%';
+  let j = 0;
+
+  const show = () => {
+    if (j < findings.length) {
+      const line = document.createElement('div');
+      line.className = 'line';
+      line.textContent = findings[j];
+      log.appendChild(line);
+      setTimeout(() => line.classList.add('show'), 40);
+      j++;
+      setTimeout(show, 900);
+    } else {
+      setTimeout(showFinal, 700);
+    }
+  };
+  show();
+}
+
+function showFinal() {
+  log.innerHTML = '';
+
+  const heart = document.createElement('div');
+  heart.className = 'heart line';
+  heart.textContent = '❤️';
+  log.appendChild(heart);
+  setTimeout(() => heart.classList.add('show'), 40);
+
+  setTimeout(() => {
+    const msg = document.createElement('div');
+    msg.className = 'final line';
+    msg.innerHTML = 'Я тебя люблю<br>и очень скучаю';
+    log.appendChild(msg);
+    setTimeout(() => msg.classList.add('show'), 40);
+  }, 600);
+
+  setTimeout(() => {
+    const small = document.createElement('div');
+    small.className = 'small line';
+    small.textContent = '— твой любимый человек 💌';
+    log.appendChild(small);
+    setTimeout(() => small.classList.add('show'), 40);
+  }, 1500);
+
+  setTimeout(() => {
+    replyBtn.style.display = 'block';
+  }, 2200);
+
+  setTimeout(spawnHearts, 800);
+}
+
+function spawnHearts() {
+  setInterval(() => {
+    const h = document.createElement('div');
+    h.textContent = '❤️';
+    h.style.position = 'fixed';
+    h.style.left = Math.random() * 100 + 'vw';
+    h.style.top = '-40px';
+    h.style.fontSize = (18 + Math.random() * 20) + 'px';
+    h.style.zIndex = '1';
+    h.style.pointerEvents = 'none';
+    h.style.transition = 'transform 4s linear, opacity 4s';
+    document.body.appendChild(h);
+    requestAnimationFrame(() => {
+      h.style.transform = `translateY(110vh) rotate(${Math.random()*360}deg)`;
+      h.style.opacity = '0';
+    });
+    setTimeout(() => h.remove(), 4200);
+  }, 400);
+}
+
+/* ============ Кнопка «Ответить в ВК» ============ */
+
+function replyViaVK() {
+  const text = encodeURIComponent(REPLY_TEXT);
+  window.location.href = `https://vk.com/im?sel=${MY_VK_ID}&msg=${text}`;
+}
+</script>
+</body>
+</html>
